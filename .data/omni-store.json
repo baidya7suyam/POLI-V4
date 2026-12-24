@@ -1,0 +1,693 @@
+{
+  "counters": {
+    "customer": 4,
+    "identity": 4,
+    "conversation": 4,
+    "message": 6,
+    "booking": 2,
+    "audit": 0,
+    "category": 11,
+    "service": 302
+  },
+  "salons": [
+    {
+      "id": 1,
+      "org_id": "poli-nepal",
+      "name": "Poli Studio Thamel",
+      "city": "Kathmandu",
+      "area": "Thamel Flagship",
+      "ownership_type": "poli_flagship",
+      "timezone": "Asia/Kathmandu",
+      "currency_code": "NPR",
+      "default_locale": "en",
+      "business_hours_open": "09:30",
+      "business_hours_close": "19:30",
+      "bot_enabled": true
+    },
+    {
+      "id": 2,
+      "org_id": "poli-nepal",
+      "name": "Poli Luxe Lazimpat",
+      "city": "Kathmandu",
+      "area": "Lazimpat Road",
+      "ownership_type": "poli_managed",
+      "timezone": "Asia/Kathmandu",
+      "currency_code": "NPR",
+      "default_locale": "en",
+      "business_hours_open": "10:00",
+      "business_hours_close": "20:00",
+      "bot_enabled": true
+    },
+    {
+      "id": 3,
+      "org_id": "independent-partner",
+      "name": "Velvet Nails Patan",
+      "city": "Lalitpur",
+      "area": "Jhamsikhel",
+      "ownership_type": "saas_independent",
+      "timezone": "Asia/Kathmandu",
+      "currency_code": "USD",
+      "default_locale": "en",
+      "business_hours_open": "09:00",
+      "business_hours_close": "19:00",
+      "bot_enabled": true
+    }
+  ],
+  "connections": [
+    {
+      "id": 1,
+      "salon_id": 1,
+      "channel": "whatsapp",
+      "provider": "meta_cloud",
+      "external_account_id": "poli_thamel_wa",
+      "display_label": "+977 980-112-4401",
+      "connection_state": "open",
+      "bot_enabled": true,
+      "updated_at": "2026-12-24T18:05:26.606Z"
+    },
+    {
+      "id": 2,
+      "salon_id": 2,
+      "channel": "whatsapp",
+      "provider": "meta_cloud",
+      "external_account_id": "poli_lazimpat_wa",
+      "display_label": "+977 980-112-4402",
+      "connection_state": "open",
+      "bot_enabled": true,
+      "updated_at": "2026-12-24T18:05:26.606Z"
+    },
+    {
+      "id": 3,
+      "salon_id": 3,
+      "channel": "whatsapp",
+      "provider": "evolution",
+      "external_account_id": "velvet_patan_wa",
+      "display_label": "+977 985-100-7790",
+      "connection_state": "open",
+      "bot_enabled": true,
+      "updated_at": "2026-12-24T18:05:26.606Z"
+    }
+  ],
+  "serviceCategories": [
+    {
+      "id": 1,
+      "salon_id": 1,
+      "name": "Nail Extensions",
+      "image_url": "/src/assets/images/nail_extensions_thumb_1798135364827.jpg",
+      "sort_order": 1
+    },
+    {
+      "id": 2,
+      "salon_id": 1,
+      "name": "Manicure & Pedicure",
+      "image_url": "/src/assets/images/manicure_pedicure_thumb_1798135364655.jpg",
+      "sort_order": 2
+    },
+    {
+      "id": 3,
+      "salon_id": 1,
+      "name": "Nail Art",
+      "image_url": "/src/assets/images/nail_art_thumb_1798135366187.jpg",
+      "sort_order": 3
+    },
+    {
+      "id": 4,
+      "salon_id": 1,
+      "name": "3D Nail Art · Flowers",
+      "image_url": "/src/assets/images/flower_3d_nails_thumb_1798135366481.jpg",
+      "sort_order": 4
+    },
+    {
+      "id": 5,
+      "salon_id": 1,
+      "name": "Maintenance & Removal",
+      "image_url": "/src/assets/images/nail_removal_thumb_1798135366057.jpg",
+      "sort_order": 5
+    },
+    {
+      "id": 6,
+      "salon_id": 1,
+      "name": "Manicures",
+      "image_url": "/assets/poli/service_gel_nails.jpg",
+      "sort_order": 6
+    },
+    {
+      "id": 7,
+      "salon_id": 1,
+      "name": "Lashes",
+      "image_url": "/assets/poli/service_lash_brow.jpg",
+      "sort_order": 7
+    },
+    {
+      "id": 8,
+      "salon_id": 2,
+      "name": "Manicures",
+      "image_url": "/assets/poli/service_gel_nails.jpg",
+      "sort_order": 1
+    },
+    {
+      "id": 9,
+      "salon_id": 2,
+      "name": "Hair Rituals",
+      "image_url": "/assets/poli/service_hair_gloss.jpg",
+      "sort_order": 2
+    },
+    {
+      "id": 10,
+      "salon_id": 3,
+      "name": "Nail Extensions",
+      "image_url": "/src/assets/images/nail_extensions_thumb_1798135364827.jpg",
+      "sort_order": 1
+    },
+    {
+      "id": 11,
+      "salon_id": 3,
+      "name": "Lashes & Brows",
+      "image_url": "/assets/poli/service_lash_brow.jpg",
+      "sort_order": 2
+    }
+  ],
+  "services": [
+    {
+      "id": 101,
+      "salon_id": 1,
+      "category_id": 1,
+      "name": "Soft Gel Extensions (Full Set)",
+      "category": "nails",
+      "description": "Lightweight full-cover gel tips shaped and finished with glossy gel color.",
+      "image_url": "/src/assets/images/nail_extensions_thumb_1798135364827.jpg",
+      "price_amount": 2800,
+      "duration_min": 90,
+      "active": true
+    },
+    {
+      "id": 102,
+      "salon_id": 1,
+      "category_id": 1,
+      "name": "Hard Gel Sculpted Extensions",
+      "category": "nails",
+      "description": "Custom form-sculpted extensions built for strength and crisp almond or coffin silhouettes.",
+      "image_url": "/src/assets/images/nail_extensions_thumb_1798135364827.jpg",
+      "price_amount": 3400,
+      "duration_min": 105,
+      "active": true
+    },
+    {
+      "id": 103,
+      "salon_id": 1,
+      "category_id": 2,
+      "name": "Signature Spa Mani + Pedi",
+      "category": "nails",
+      "description": "Gentle cuticle care, warm towel exfoliation, massage, and gel polish finish.",
+      "image_url": "/src/assets/images/manicure_pedicure_thumb_1798135364655.jpg",
+      "price_amount": 2900,
+      "duration_min": 90,
+      "active": true
+    },
+    {
+      "id": 104,
+      "salon_id": 1,
+      "category_id": 3,
+      "name": "Minimalist Line & Chrome Art",
+      "category": "nails",
+      "description": "Custom chrome glaze, French micro-tips, or fine hand-painted linework.",
+      "image_url": "/src/assets/images/nail_art_thumb_1798135366187.jpg",
+      "price_amount": 1200,
+      "duration_min": 45,
+      "active": true
+    },
+    {
+      "id": 105,
+      "salon_id": 1,
+      "category_id": 4,
+      "name": "3D Floral Charm Set",
+      "category": "nails",
+      "description": "Hand-sculpted sheer floral petals and pearl micro-accents over builder base.",
+      "image_url": "/src/assets/images/flower_3d_nails_thumb_1798135366481.jpg",
+      "price_amount": 2200,
+      "duration_min": 60,
+      "active": true
+    },
+    {
+      "id": 106,
+      "salon_id": 1,
+      "category_id": 5,
+      "name": "Gentle Gel Removal & Care",
+      "category": "nails",
+      "description": "Steam-free soak-off, nail plate buffing, and nourishing cuticle oil treatment.",
+      "image_url": "/src/assets/images/nail_removal_thumb_1798135366057.jpg",
+      "price_amount": 600,
+      "duration_min": 30,
+      "active": true
+    },
+    {
+      "id": 107,
+      "salon_id": 1,
+      "category_id": 6,
+      "name": "BIAB Gel Manicure",
+      "category": "nails",
+      "description": "Builder-in-a-bottle overlay designed to strengthen natural nails with a milky finish.",
+      "image_url": "/assets/poli/service_gel_nails.jpg",
+      "price_amount": 1800,
+      "duration_min": 60,
+      "active": true
+    },
+    {
+      "id": 108,
+      "salon_id": 1,
+      "category_id": 7,
+      "name": "Signature Lash Lift & Tint",
+      "category": "lash_brow",
+      "description": "Keratin lash curl and deep black tint for lifted, effortless natural lashes.",
+      "image_url": "/assets/poli/service_lash_brow.jpg",
+      "price_amount": 2600,
+      "duration_min": 60,
+      "active": true
+    },
+    {
+      "id": 201,
+      "salon_id": 2,
+      "category_id": 8,
+      "name": "Russian Manicure",
+      "category": "nails",
+      "description": "Precision e-file cuticle work finished with structured gel overlay.",
+      "image_url": "/assets/poli/service_gel_nails.jpg",
+      "price_amount": 2400,
+      "duration_min": 75,
+      "active": true
+    },
+    {
+      "id": 202,
+      "salon_id": 2,
+      "category_id": 9,
+      "name": "Keratin Smooth Ritual",
+      "category": "hair",
+      "description": "Frizz-taming amino keratin seal with mirror gloss blowout.",
+      "image_url": "/assets/poli/service_hair_gloss.jpg",
+      "price_amount": 7200,
+      "duration_min": 120,
+      "active": true
+    },
+    {
+      "id": 301,
+      "salon_id": 3,
+      "category_id": 10,
+      "name": "Gel Extensions Set",
+      "category": "nails",
+      "description": "Classic soft-gel full set with choice of sheer neutral or solid color.",
+      "image_url": "/src/assets/images/nail_extensions_thumb_1798135364827.jpg",
+      "price_amount": 38,
+      "duration_min": 90,
+      "active": true
+    },
+    {
+      "id": 302,
+      "salon_id": 3,
+      "category_id": 11,
+      "name": "Express Brow Lamination",
+      "category": "lash_brow",
+      "description": "Smooth brow shaping, lamination setting serum, and tint.",
+      "image_url": "/assets/poli/service_lash_brow.jpg",
+      "price_amount": 28,
+      "duration_min": 45,
+      "active": true
+    }
+  ],
+  "staff": [
+    {
+      "id": 1,
+      "salon_id": 1,
+      "name": "Aasha Shrestha",
+      "role": "Lead Nail Artist",
+      "shift_start": "09:30",
+      "shift_end": "18:30",
+      "active": true
+    },
+    {
+      "id": 2,
+      "salon_id": 1,
+      "name": "Nisha Gurung",
+      "role": "Esthetician",
+      "shift_start": "10:00",
+      "shift_end": "19:30",
+      "active": true
+    },
+    {
+      "id": 3,
+      "salon_id": 1,
+      "name": "Sujata Tamang",
+      "role": "Front Desk Manager",
+      "shift_start": "09:30",
+      "shift_end": "19:30",
+      "active": true
+    },
+    {
+      "id": 4,
+      "salon_id": 2,
+      "name": "Riya Maharjan",
+      "role": "Senior Stylist",
+      "shift_start": "10:00",
+      "shift_end": "20:00",
+      "active": true
+    },
+    {
+      "id": 5,
+      "salon_id": 3,
+      "name": "Kriti Joshi",
+      "role": "Founder & Artist",
+      "shift_start": "09:00",
+      "shift_end": "19:00",
+      "active": true
+    }
+  ],
+  "customers": [
+    {
+      "id": 1,
+      "salon_id": 1,
+      "display_name": "Priya Adhikari",
+      "verified_phone": "+9779841002211",
+      "verified_email": "priya.a@example.com",
+      "preferred_locale": "en",
+      "notes": "Prefers neutral builder gel tones. Sensitive cuticles.",
+      "merged_into_customer_id": null,
+      "created_at": "2026-12-21T10:05:26.606Z",
+      "updated_at": "2026-12-24T17:47:26.606Z"
+    },
+    {
+      "id": 2,
+      "salon_id": 1,
+      "display_name": "Saru Rai",
+      "verified_phone": null,
+      "verified_email": null,
+      "preferred_locale": "ne",
+      "notes": "Reached out in Nepali regarding bridal trial availability.",
+      "merged_into_customer_id": null,
+      "created_at": "2026-12-24T03:05:26.606Z",
+      "updated_at": "2026-12-24T17:23:26.606Z"
+    },
+    {
+      "id": 3,
+      "salon_id": 1,
+      "display_name": "Priya Adhikari",
+      "verified_phone": null,
+      "verified_email": null,
+      "preferred_locale": "en",
+      "notes": "Same display name from a different WhatsApp number — kept strictly separate until verified.",
+      "merged_into_customer_id": null,
+      "created_at": "2026-12-24T15:25:26.606Z",
+      "updated_at": "2026-12-24T16:05:26.606Z"
+    },
+    {
+      "id": 4,
+      "salon_id": 2,
+      "display_name": "Maya KC",
+      "verified_phone": "+9779803331122",
+      "verified_email": null,
+      "preferred_locale": "en",
+      "notes": "Regular keratin guest at Lazimpat.",
+      "merged_into_customer_id": null,
+      "created_at": "2026-12-22T18:05:26.606Z",
+      "updated_at": "2026-12-24T17:00:26.606Z"
+    }
+  ],
+  "identities": [
+    {
+      "id": 1,
+      "salon_id": 1,
+      "customer_id": 1,
+      "channel": "whatsapp",
+      "external_user_id": "9779841002211",
+      "display_name": "Priya Adhikari",
+      "is_verified": true,
+      "verified_at": "2026-12-21T11:45:26.606Z",
+      "created_at": "2026-12-21T10:05:26.606Z"
+    },
+    {
+      "id": 2,
+      "salon_id": 1,
+      "customer_id": 2,
+      "channel": "whatsapp",
+      "external_user_id": "9779812345678",
+      "display_name": "Saru Rai",
+      "is_verified": false,
+      "verified_at": null,
+      "created_at": "2026-12-24T03:05:26.606Z"
+    },
+    {
+      "id": 3,
+      "salon_id": 1,
+      "customer_id": 3,
+      "channel": "whatsapp",
+      "external_user_id": "9779860099881",
+      "display_name": "Priya Adhikari",
+      "is_verified": false,
+      "verified_at": null,
+      "created_at": "2026-12-24T15:25:26.606Z"
+    },
+    {
+      "id": 4,
+      "salon_id": 2,
+      "customer_id": 4,
+      "channel": "whatsapp",
+      "external_user_id": "9779803331122",
+      "display_name": "Maya KC",
+      "is_verified": true,
+      "verified_at": "2026-12-22T19:25:26.606Z",
+      "created_at": "2026-12-22T18:05:26.606Z"
+    }
+  ],
+  "conversations": [
+    {
+      "id": 1,
+      "salon_id": 1,
+      "channel": "whatsapp",
+      "customer_id": 1,
+      "identity_id": 1,
+      "status": "active",
+      "paused_by_staff": false,
+      "assigned_staff_id": null,
+      "handoff_reason": null,
+      "last_interaction_id": null,
+      "last_message_preview": "Booked BIAB Gel Manicure for tomorrow at 11:00 with Aasha.",
+      "last_message_at": "2026-12-24T17:47:26.606Z",
+      "unread_count": 0,
+      "created_at": "2026-12-24T15:05:26.606Z",
+      "updated_at": "2026-12-24T17:47:26.606Z"
+    },
+    {
+      "id": 2,
+      "salon_id": 1,
+      "channel": "whatsapp",
+      "customer_id": 2,
+      "identity_id": 2,
+      "status": "handoff_open",
+      "paused_by_staff": true,
+      "assigned_staff_id": 3,
+      "handoff_reason": "Custom bridal group quote requested for 5 guests.",
+      "last_interaction_id": null,
+      "last_message_preview": "मलाई अर्को शुक्रबार ५ जनाको लागि ब्राइडल मेकअपको रेट थाहा पाउनु थियो।",
+      "last_message_at": "2026-12-24T17:23:26.606Z",
+      "unread_count": 1,
+      "created_at": "2026-12-24T16:35:26.606Z",
+      "updated_at": "2026-12-24T17:23:26.606Z"
+    },
+    {
+      "id": 3,
+      "salon_id": 1,
+      "channel": "whatsapp",
+      "customer_id": 3,
+      "identity_id": 3,
+      "status": "active",
+      "paused_by_staff": false,
+      "assigned_staff_id": null,
+      "handoff_reason": null,
+      "last_interaction_id": null,
+      "last_message_preview": "Hi, do you have lash lift slots this afternoon?",
+      "last_message_at": "2026-12-24T16:05:26.606Z",
+      "unread_count": 1,
+      "created_at": "2026-12-24T15:25:26.606Z",
+      "updated_at": "2026-12-24T16:05:26.606Z"
+    },
+    {
+      "id": 4,
+      "salon_id": 2,
+      "channel": "whatsapp",
+      "customer_id": 4,
+      "identity_id": 4,
+      "status": "active",
+      "paused_by_staff": false,
+      "assigned_staff_id": null,
+      "handoff_reason": null,
+      "last_interaction_id": null,
+      "last_message_preview": "How much is the Keratin Smooth Ritual at Lazimpat?",
+      "last_message_at": "2026-12-24T17:00:26.606Z",
+      "unread_count": 0,
+      "created_at": "2026-12-24T15:45:26.606Z",
+      "updated_at": "2026-12-24T17:00:26.606Z"
+    }
+  ],
+  "messages": [
+    {
+      "id": 1,
+      "conversation_id": 1,
+      "salon_id": 1,
+      "channel": "whatsapp",
+      "customer_id": 1,
+      "external_message_id": "wamid.seed.1001",
+      "direction": "inbound",
+      "sender_type": "customer",
+      "text": "Hi! Can I book a BIAB Gel Manicure tomorrow around 11 AM?",
+      "translated_text": null,
+      "translated_locale": null,
+      "tool_summary": null,
+      "provider_status": null,
+      "envelope": {
+        "salon_id": 1,
+        "channel": "whatsapp",
+        "customer_id": 1,
+        "text": "Hi! Can I book a BIAB Gel Manicure tomorrow around 11 AM?",
+        "message_id": "wamid.seed.1001",
+        "timestamp": "2026-12-24T17:43:26.606Z"
+      },
+      "created_at": "2026-12-24T17:43:26.606Z"
+    },
+    {
+      "id": 2,
+      "conversation_id": 1,
+      "salon_id": 1,
+      "channel": "whatsapp",
+      "customer_id": 1,
+      "external_message_id": "wamid.seed.1002",
+      "direction": "outbound",
+      "sender_type": "bot",
+      "text": "Confirmed! Your BIAB Gel Manicure (NPR 1,800 · 60 min) is booked for tomorrow at 11:00 with Aasha Shrestha. Reply anytime if you need to reschedule.",
+      "translated_text": null,
+      "translated_locale": null,
+      "tool_summary": "list_services, check_slots, create_booking",
+      "provider_status": 200,
+      "envelope": null,
+      "created_at": "2026-12-24T17:47:26.606Z"
+    },
+    {
+      "id": 3,
+      "conversation_id": 2,
+      "salon_id": 1,
+      "channel": "whatsapp",
+      "customer_id": 2,
+      "external_message_id": "wamid.seed.2001",
+      "direction": "inbound",
+      "sender_type": "customer",
+      "text": "मलाई अर्को शुक्रबार ५ जनाको लागि ब्राइडल मेकअपको रेट थाहा पाउनु थियो।",
+      "translated_text": "I wanted to know the bridal makeup rate for 5 people next Friday.",
+      "translated_locale": "en",
+      "tool_summary": null,
+      "provider_status": null,
+      "envelope": {
+        "salon_id": 1,
+        "channel": "whatsapp",
+        "customer_id": 2,
+        "text": "मलाई अर्को शुक्रबार ५ जनाको लागि ब्राइडल मेकअपको रेट थाहा पाउनु थियो।",
+        "message_id": "wamid.seed.2001",
+        "timestamp": "2026-12-24T17:20:26.606Z"
+      },
+      "created_at": "2026-12-24T17:20:26.606Z"
+    },
+    {
+      "id": 4,
+      "conversation_id": 2,
+      "salon_id": 1,
+      "channel": "whatsapp",
+      "customer_id": 2,
+      "external_message_id": "wamid.seed.2002",
+      "direction": "outbound",
+      "sender_type": "bot",
+      "text": "नमस्ते! ५ जनाको ब्राइडल ग्रुप बुकिङको लागि मैले हाम्रो टिमलाई जानकारी गराएकी छु। एकछिनमा स्टाफले तपाईंलाई कस्टम रेट पठाउनुहुनेछ।",
+      "translated_text": "Hello! I have notified our team about your bridal group booking for 5 guests. A staff member will share a custom quote shortly.",
+      "translated_locale": "en",
+      "tool_summary": "request_human_handoff",
+      "provider_status": 200,
+      "envelope": null,
+      "created_at": "2026-12-24T17:23:26.606Z"
+    },
+    {
+      "id": 5,
+      "conversation_id": 3,
+      "salon_id": 1,
+      "channel": "whatsapp",
+      "customer_id": 3,
+      "external_message_id": "wamid.seed.3001",
+      "direction": "inbound",
+      "sender_type": "customer",
+      "text": "Hi, do you have lash lift slots this afternoon?",
+      "translated_text": null,
+      "translated_locale": null,
+      "tool_summary": null,
+      "provider_status": null,
+      "envelope": {
+        "salon_id": 1,
+        "channel": "whatsapp",
+        "customer_id": 3,
+        "text": "Hi, do you have lash lift slots this afternoon?",
+        "message_id": "wamid.seed.3001",
+        "timestamp": "2026-12-24T16:05:26.606Z"
+      },
+      "created_at": "2026-12-24T16:05:26.606Z"
+    },
+    {
+      "id": 6,
+      "conversation_id": 4,
+      "salon_id": 2,
+      "channel": "whatsapp",
+      "customer_id": 4,
+      "external_message_id": "wamid.seed.4001",
+      "direction": "inbound",
+      "sender_type": "customer",
+      "text": "How much is the Keratin Smooth Ritual at Lazimpat?",
+      "translated_text": null,
+      "translated_locale": null,
+      "tool_summary": null,
+      "provider_status": null,
+      "envelope": {
+        "salon_id": 2,
+        "channel": "whatsapp",
+        "customer_id": 4,
+        "text": "How much is the Keratin Smooth Ritual at Lazimpat?",
+        "message_id": "wamid.seed.4001",
+        "timestamp": "2026-12-24T17:00:26.606Z"
+      },
+      "created_at": "2026-12-24T17:00:26.606Z"
+    }
+  ],
+  "bookings": [
+    {
+      "id": 1,
+      "salon_id": 1,
+      "customer_id": 1,
+      "service_id": 101,
+      "staff_id": 1,
+      "source_channel": "whatsapp",
+      "start_time": "2026-12-25T05:15:00.000Z",
+      "end_time": "2026-12-25T06:15:00.000Z",
+      "status": "confirmed",
+      "notes": "Booked via omnichannel AI agent",
+      "created_at": "2026-12-24T17:47:26.606Z",
+      "updated_at": "2026-12-24T17:47:26.606Z"
+    },
+    {
+      "id": 2,
+      "salon_id": 1,
+      "customer_id": 1,
+      "service_id": 103,
+      "staff_id": 2,
+      "source_channel": "whatsapp",
+      "start_time": "2026-12-25T09:15:00.000Z",
+      "end_time": "2026-12-25T10:30:00.000Z",
+      "status": "confirmed",
+      "notes": "Follow-up hydration treatment",
+      "created_at": "2026-12-24T08:05:26.606Z",
+      "updated_at": "2026-12-24T08:05:26.606Z"
+    }
+  ],
+  "otpChallenges": [],
+  "mergeAudits": []
+}
