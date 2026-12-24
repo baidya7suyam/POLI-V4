@@ -3110,6 +3110,14 @@ export default function App() {
           {activeTab === 'loans' && (
             <LoansView
               studioName={studioSettings.businessName}
+              studioCity={studioSettings.city}
+              branchCount={1}
+              signedConsentsCount={consentRecords.length}
+              inventoryAssetValueNpr={inventory.reduce(
+                (s, item) => s + item.stockQty * item.unitCostNpr,
+                0
+              )}
+              teamCount={teamMembers.length}
               defaultApplicantName={activeUserName}
               defaultPhone={studioSettings.phone}
               defaultPan={studioSettings.pan}

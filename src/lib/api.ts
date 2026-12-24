@@ -326,4 +326,237 @@ export const api = {
     }),
 
   resetPreview: () => apiJson<{ ok: boolean }>('/api/preview/reset', { method: 'POST' }),
+
+  // Bank-agnostic Finance, Dynamic QR, Digital Lending & Insurance Sandbox
+  getFinanceAdapters: () =>
+    apiJson<{
+      adapters: FinanceAdapterDescriptor[];
+      webhookEvents: FinanceWebhookEvent[];
+      consents: FinanceConsentGrant[];
+      sandboxLoans: FinanceSandboxLoan[];
+      sandboxMode: boolean;
+    }>('/api/finance/adapters'),
+
+  createDynamicQr: (payload: {
+    railId: 'fonepay_dynamic_qr' | 'nepalpay_npi_qr';
+    branchId: number;
+    amountNpr: number;
+    invoiceRef: string;
+    remarks?: string;
+  }) => apiJson<{ ok: boolean; qr: DynamicQrSandboxResponse }>('/api/finance/qr/create', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  }),
+
+  simulateQrWebhook: (payload: {
+    railId: 'fonepay_dynamic_qr' | 'nepalpay_npi_qr';
+    prn: string;
+    amountNpr: number;
+    tamperSignature?: boolean;
+  }) =>
+    apiJson<{ ok: boolean; signatureValid: boolean; event: FinanceWebhookEvent }>(
+      '/api/finance/qr/simulate-webhook',
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      },
+    ),
+
+  checkLoanEligibility: (payload: {
+    adapterId: string;
+    studioName: string;
+    panNumber: string;
+    verifiedMonthlyRevenueNpr: number;
+    activeInvoicesCount: number;
+    vatCollectedNpr: number;
+    membershipsMrrNpr: number;
+    activeMembersCount: number;
+    completedVisitsCount: number;
+    qrToCashRatioPct: number;
+    signedConsentsCount: number;
+    branchCount: number;
+  }) =>
+    apiJson<{ ok: boolean; eligibility: LoanEligibilitySandboxResult }>(
+      '/api/finance/loans/eligibility',
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      },
+    ),
+
+  submitSandboxLoan: (payload: {
+    adapterId: string;
+    refCode?: string;
+    studioName: string;
+    applicantName: string;
+    contactPhone: string;
+    panNumber: string;
+    requestedAmountNpr: number;
+    tenureMonths: number;
+    bankRatePct: number;
+    poliShareRatePct: number;
+  }) =>
+    apiJson<{ ok: boolean; loan: FinanceSandboxLoan; consent: FinanceConsentGrant }>(
+      '/api/finance/loans/apply',
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      },
+    ),
+
+  advanceSandboxLoan: (refCode: string, status?: FinanceSandboxLoan['status']) =>
+    apiJson<{ ok: boolean; loan: FinanceSandboxLoan; event: FinanceWebhookEvent }>(
+      `/api/finance/loans/${encodeURIComponent(refCode)}/webhook-advance`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ status }),
+      },
+    ),
+
+  quoteBnpl: (payload: { adapterId?: string; invoiceAmountNpr: number }) =>
+    apiJson<{ ok: boolean; invoiceAmountNpr: number; options: BnplSandboxOption[] }>(
+      '/api/finance/bnpl/quote',
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      },
+    ),
+
+  quoteInsuranceSandbox: (payload: {
+    adapterId?: string;
+    studioName: string;
+    panNumber: string;
+    inventoryValueNpr: number;
+    signedConsentsCount: number;
+    loanAmountNpr: number;
+    headcount: number;
+  }) =>
+    apiJson<{ ok: boolean; quote: InsuranceSandboxQuote }>('/api/finance/insurance/quote', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  revokeFinanceConsent: (consentId: string) =>
+    apiJson<{ ok: boolean; consent: FinanceConsentGrant }>(
+      `/api/finance/consents/${encodeURIComponent(consentId)}/revoke`,
+      { method: 'POST' },
+    ),
 };
+
+export interface FinanceAdapterDescriptor {
+  id: string;
+  domain: 'payment' | 'lending' | 'insurance';
+  displayName: string;
+  providerLabel: string;
+  status: 'active_sandbox' | 'planned';
+  authScheme: string;
+  webhookSupported: boolean;
+  nrbAlignedNote: string;
+}
+
+export interface FinanceWebhookEvent {
+  id: string;
+  domain: 'payment' | 'lending' | 'insurance';
+  adapterId: string;
+  eventType: string;
+  refCode: string;
+  signatureValid: boolean;
+  signatureAlg: string;
+  httpStatus: number;
+  summary: string;
+  payload: Record<string, unknown>;
+  receivedAt: string;
+}
+
+export interface FinanceConsentGrant {
+  id: string;
+  adapterId: string;
+  partnerName: string;
+  studioName: string;
+  panNumber: string;
+  purpose: string;
+  sharedFields: string[];
+  status: 'active' | 'revoked';
+  grantedAt: string;
+  expiresAt: string;
+  revokedAt?: string;
+}
+
+export interface DynamicQrSandboxResponse {
+  railId: 'fonepay_dynamic_qr' | 'nepalpay_npi_qr';
+  prn: string;
+  amountNpr: number;
+  currency: 'NPR';
+  qrPayload: string;
+  hmacSignaturePreview: string;
+  expiresAt: string;
+  webhookEndpoint: string;
+  requestSample: Record<string, unknown>;
+}
+
+export interface LoanEligibilitySandboxResult {
+  adapterId: string;
+  partnerName: string;
+  eligible: boolean;
+  nrbUnsecuredCapNpr: number;
+  partnerSecuredCapNpr: number;
+  preApprovedLimitNpr: number;
+  suggestedBankRatePct: number;
+  poliShareRatePct: number;
+  creditBand: 'A+' | 'A' | 'B+';
+  riskFlags: string[];
+  rationale: string;
+  checkedAt: string;
+}
+
+export interface FinanceSandboxLoan {
+  refCode: string;
+  adapterId: string;
+  partnerName: string;
+  studioName: string;
+  applicantName: string;
+  contactPhone: string;
+  panNumber: string;
+  requestedAmountNpr: number;
+  tenureMonths: number;
+  bankRatePct: number;
+  poliShareRatePct: number;
+  monthlyEmiNpr: number;
+  status: 'submitted' | 'under_review' | 'pre_approved' | 'disbursed';
+  consentId: string;
+  schedule: Array<{
+    installmentNo: number;
+    dueDateISO: string;
+    openingBalanceNpr: number;
+    principalNpr: number;
+    interestNpr: number;
+    emiNpr: number;
+    closingBalanceNpr: number;
+  }>;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface BnplSandboxOption {
+  tenureMonths: 3 | 6 | 12;
+  annualInterestPct: number;
+  processingFeeNpr: number;
+  monthlyInstallmentNpr: number;
+  totalPayableNpr: number;
+  studioUpfrontSettlementNpr: number;
+  merchantDiscountFeePct: number;
+}
+
+export interface InsuranceSandboxQuote {
+  adapterId: string;
+  partnerName: string;
+  quoteRef: string;
+  sumInsuredNpr: number;
+  creditLifePremiumNpr: number;
+  equipmentPremiumNpr: number;
+  liabilityPremiumNpr: number;
+  consentDiscountPct: number;
+  totalAnnualPremiumNpr: number;
+  validUntil: string;
+}
+

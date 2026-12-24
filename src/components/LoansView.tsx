@@ -6,15 +6,24 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Code2,
   Copy,
+  FileText,
   ShieldCheck,
   X,
 } from 'lucide-react';
 import {LoanApplication, LoanMultiplier, LoanStatus} from '../types';
 import {formatNpr} from '../data/studioData';
+import {api} from '../lib/api';
+import {BankPartnerSandboxPanel} from './BankPartnerSandboxPanel';
 
 interface LoansViewProps {
   studioName: string;
+  studioCity?: string;
+  branchCount?: number;
+  signedConsentsCount?: number;
+  inventoryAssetValueNpr?: number;
+  teamCount?: number;
   defaultApplicantName: string;
   defaultPhone: string;
   defaultPan: string;
@@ -115,6 +124,11 @@ function statusMeta(status: LoanStatus) {
 
 export const LoansView: React.FC<LoansViewProps> = ({
   studioName,
+  studioCity = 'Kathmandu',
+  branchCount = 1,
+  signedConsentsCount = 0,
+  inventoryAssetValueNpr = 0,
+  teamCount = 4,
   defaultApplicantName,
   defaultPhone,
   defaultPan,
@@ -129,6 +143,7 @@ export const LoansView: React.FC<LoansViewProps> = ({
   onSubmitApplication,
   onNotify,
 }) => {
+  const [workspaceMode, setWorkspaceMode] = useState<'offer' | 'sandbox' | 'pitch'>('offer');
   const [selectedMultiplier, setSelectedMultiplier] = useState<LoanMultiplier>(2);
   const [tenureMonths, setTenureMonths] = useState<number>(12);
   const [purpose, setPurpose] = useState<string>(PURPOSE_OPTIONS[0]);
@@ -230,6 +245,23 @@ export const LoansView: React.FC<LoansViewProps> = ({
       submittedAt: new Date().toISOString(),
     };
     onSubmitApplication(app);
+    // Mirror packet into the bank-agnostic finance adapter sandbox & NRB consent audit log.
+    void api
+      .submitSandboxLoan({
+        adapterId: 'global_ime_sandbox',
+        refCode,
+        studioName,
+        applicantName: app.applicantName,
+        contactPhone: app.contactPhone,
+        panNumber: app.panNumber,
+        requestedAmountNpr: app.requestedAmountNpr,
+        tenureMonths: app.tenureMonths,
+        bankRatePct: app.bankRatePct,
+        poliShareRatePct: app.poliShareRatePct,
+      })
+      .catch(() => {
+        // Non-blocking: local loan ledger remains saved even if sandbox server is offline
+      });
     setConsentChecked(false);
     setApplyModalOpen(false);
   };
@@ -307,6 +339,64 @@ export const LoansView: React.FC<LoansViewProps> = ({
         </div>
       </section>
 
+      {/* Workspace Mode Switcher — retains Capital Offer as default */}
+      <div className="inline-flex flex-wrap items-center gap-1 rounded-full border border-[#EBDCE5] bg-white p-1 shadow-xs">
+        {(
+          [
+            { id: 'offer', label: 'Capital Offer', icon: Building2 },
+            { id: 'sandbox', label: 'Bank API Sandbox', icon: Code2 },
+            { id: 'pitch', label: '1-Page Partner Pitch', icon: FileText },
+          ] as const
+        ).map((tab) => {
+          const Icon = tab.icon;
+          const active = workspaceMode === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setWorkspaceMode(tab.id)}
+              className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-4 text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                active
+                  ? 'bg-[#15050D] text-white shadow-sm'
+                  : 'text-[#5E3A50] hover:bg-[#F5EDF2] hover:text-[#15050D]'
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5" />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {workspaceMode !== 'offer' && (
+        <BankPartnerSandboxPanel
+          mode={workspaceMode}
+          pitchData={{
+            studioName,
+            panNumber: panNumber || defaultPan,
+            contactName: applicantName || defaultApplicantName,
+            contactPhone: contactPhone || defaultPhone,
+            city: studioCity,
+            branchCount,
+            verifiedMonthlyRevenueNpr: verifiedMonthlyRevenue,
+            activeInvoicesCount,
+            vatCollectedNpr,
+            membershipsMrrNpr,
+            activeMembersCount,
+            completedVisitsCount: completedAppointmentsCount,
+            signedConsentsCount,
+            eligibleLimitNpr,
+          }}
+          defaultApplicantName={applicantName || defaultApplicantName}
+          defaultPhone={contactPhone || defaultPhone}
+          inventoryAssetValueNpr={inventoryAssetValueNpr}
+          teamCount={teamCount}
+          onNotify={onNotify}
+        />
+      )}
+
+      {workspaceMode === 'offer' && (
+      <>
       {/* Clean 2-Column Workspace (no nested box soup) */}
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         {/* Left: Calm Amount & Tenure Configurator */}
@@ -608,6 +698,8 @@ export const LoansView: React.FC<LoansViewProps> = ({
           </div>
         )}
       </section>
+      </>
+      )}
 
       {/* Clean Focused Application Modal */}
       {applyModalOpen && (

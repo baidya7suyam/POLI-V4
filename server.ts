@@ -57,6 +57,29 @@ import {
   updatePosDisplayState,
   type PosDisplaySnapshot,
 } from './src/server/pos/displayStore.ts';
+import {
+  advanceSandboxLoanStatus,
+  createConsentGrant,
+  getInsuranceAdapter,
+  getLendingAdapter,
+  getPaymentAdapter,
+  getSandboxWebhookSecret,
+  listAllFinanceAdapters,
+  listConsentGrants,
+  listSandboxLoans,
+  listWebhookEvents,
+  recordWebhookEvent,
+  revokeConsentGrant,
+  saveSandboxLoan,
+  signSandboxWebhookPayload,
+} from './src/server/finance/registry.ts';
+import type {
+  InsuranceAdapterId,
+  LendingAdapterId,
+  MerchantScorecard,
+  PaymentRailId,
+  SandboxLoanStatus,
+} from './src/server/finance/types.ts';
 
 // Register ONLY WhatsApp adapter now. Future adapters (instagram, messenger, sms, webchat, email)
 // plug in here without changing the inbox, agent, or booking tools.
@@ -802,6 +825,284 @@ async function startServer() {
   app.post('/api/preview/reset', (_req: Request, res: Response) => {
     resetStoreToSeed();
     res.json({ ok: true });
+  });
+
+  // Bank-agnostic Finance, Dynamic QR, Digital Lending (LOS), BNPL & Insurance Sandbox API
+  app.get('/api/finance/adapters', (_req: Request, res: Response) => {
+    res.json({
+      adapters: listAllFinanceAdapters(),
+      webhookEvents: listWebhookEvents(),
+      consents: listConsentGrants(),
+      sandboxLoans: listSandboxLoans(),
+      sandboxMode: true,
+    });
+  });
+
+  app.post('/api/finance/qr/create', (req: Request, res: Response) => {
+    const railId = String(req.body?.railId || 'fonepay_dynamic_qr') as PaymentRailId;
+    const adapter = getPaymentAdapter(railId);
+    if (!adapter) {
+      res.status(404).json({ error: `Payment rail adapter '${railId}' is not active in sandbox.` });
+      return;
+    }
+    const amountNpr = Number(req.body?.amountNpr);
+    if (!Number.isFinite(amountNpr) || amountNpr <= 0) {
+      res.status(400).json({ error: 'Enter a valid positive NPR amount.' });
+      return;
+    }
+    const branchId = Math.max(1, Number(req.body?.branchId) || 1);
+    const invoiceRef = String(req.body?.invoiceRef || `INV-${Date.now().toString().slice(-6)}`).trim();
+    const remarks = String(req.body?.remarks || `Branch ${branchId} Dynamic QR`).trim();
+    const qr = adapter.createDynamicQr(
+      { railId, branchId, amountNpr, invoiceRef, remarks },
+      getSandboxWebhookSecret(),
+    );
+    res.json({ ok: true, qr });
+  });
+
+  app.post('/api/finance/qr/simulate-webhook', (req: Request, res: Response) => {
+    const railId = String(req.body?.railId || 'fonepay_dynamic_qr') as PaymentRailId;
+    const adapter = getPaymentAdapter(railId);
+    if (!adapter) {
+      res.status(404).json({ error: `Payment rail adapter '${railId}' is not active.` });
+      return;
+    }
+    const prn = String(req.body?.prn || '').trim();
+    const amountNpr = Number(req.body?.amountNpr);
+    if (!prn || !Number.isFinite(amountNpr) || amountNpr <= 0) {
+      res.status(400).json({ error: 'PRN and positive amountNpr are required.' });
+      return;
+    }
+    const tamper = Boolean(req.body?.tamperSignature);
+    const bodyObj = {
+      event: 'payment.settled',
+      railId,
+      prn,
+      amountNpr: Math.round(amountNpr),
+      currency: 'NPR',
+      gatewayTraceId: `TRC-${crypto.randomUUID().slice(0, 10).toUpperCase()}`,
+      settledAt: new Date().toISOString(),
+    };
+    const bodyStr = JSON.stringify(bodyObj);
+    const realSig = signSandboxWebhookPayload(bodyStr);
+    const providedSig = tamper ? `${realSig.slice(0, 12)}deadbeef${realSig.slice(20)}` : realSig;
+    const valid = adapter.verifyWebhookSignature(bodyStr, providedSig, getSandboxWebhookSecret());
+
+    const logged = recordWebhookEvent({
+      domain: 'payment',
+      adapterId: railId,
+      eventType: valid ? 'payment.settled' : 'payment.signature_rejected',
+      refCode: prn,
+      signatureValid: valid,
+      signatureAlg: 'HMAC-SHA512',
+      httpStatus: valid ? 200 : 401,
+      summary: valid
+        ? `Verified NPR ${Math.round(amountNpr).toLocaleString()} settlement for ${prn}`
+        : `Rejected tampered webhook signature for ${prn}`,
+      payload: bodyObj,
+    });
+
+    res.status(valid ? 200 : 401).json({ ok: valid, signatureValid: valid, event: logged });
+  });
+
+  app.post('/api/finance/loans/eligibility', (req: Request, res: Response) => {
+    const adapterId = String(req.body?.adapterId || 'global_ime_sandbox') as LendingAdapterId;
+    const adapter = getLendingAdapter(adapterId);
+    if (!adapter) {
+      res.status(404).json({ error: `Lending adapter '${adapterId}' is not active in sandbox.` });
+      return;
+    }
+    const scorecard: MerchantScorecard = {
+      studioName: String(req.body?.studioName || 'POLI Studio').trim(),
+      panNumber: String(req.body?.panNumber || '').trim(),
+      verifiedMonthlyRevenueNpr: Math.max(0, Number(req.body?.verifiedMonthlyRevenueNpr) || 0),
+      activeInvoicesCount: Math.max(0, Number(req.body?.activeInvoicesCount) || 0),
+      vatCollectedNpr: Math.max(0, Number(req.body?.vatCollectedNpr) || 0),
+      membershipsMrrNpr: Math.max(0, Number(req.body?.membershipsMrrNpr) || 0),
+      activeMembersCount: Math.max(0, Number(req.body?.activeMembersCount) || 0),
+      completedVisitsCount: Math.max(0, Number(req.body?.completedVisitsCount) || 0),
+      qrToCashRatioPct: Math.min(100, Math.max(0, Number(req.body?.qrToCashRatioPct) || 64)),
+      signedConsentsCount: Math.max(0, Number(req.body?.signedConsentsCount) || 0),
+      branchCount: Math.max(1, Number(req.body?.branchCount) || 1),
+    };
+    const result = adapter.evaluateEligibility(scorecard);
+    res.json({ ok: true, eligibility: result });
+  });
+
+  app.post('/api/finance/loans/apply', (req: Request, res: Response) => {
+    const adapterId = String(req.body?.adapterId || 'global_ime_sandbox') as LendingAdapterId;
+    const adapter = getLendingAdapter(adapterId);
+    if (!adapter) {
+      res.status(404).json({ error: `Lending adapter '${adapterId}' is not active.` });
+      return;
+    }
+    const requestedAmountNpr = Number(req.body?.requestedAmountNpr);
+    const tenureMonths = Math.max(3, Math.min(60, Number(req.body?.tenureMonths) || 12));
+    const bankRatePct = Number(req.body?.bankRatePct) || 9.0;
+    const poliShareRatePct = Number(req.body?.poliShareRatePct) || 2.5;
+    if (!Number.isFinite(requestedAmountNpr) || requestedAmountNpr < 10_000) {
+      res.status(400).json({ error: 'Minimum sandbox loan request is NPR 10,000.' });
+      return;
+    }
+
+    const studioName = String(req.body?.studioName || 'POLI Studio').trim();
+    const panNumber = String(req.body?.panNumber || '').trim();
+    const refCode =
+      String(req.body?.refCode || '').trim() ||
+      `GIME-POLI-${Math.floor(1000 + Math.random() * 9000)}`;
+
+    const consent = createConsentGrant({
+      adapterId,
+      partnerName: adapter.descriptor.displayName,
+      studioName,
+      panNumber,
+      purpose: 'MSME Digital Working Capital Underwriting (NRB Guidelines)',
+      sharedFields: [
+        'verified_monthly_revenue_npr',
+        'ird_invoice_count_and_vat',
+        'qr_to_cash_ratio_pct',
+        'repeat_membership_mrr',
+        'studio_pan_number',
+      ],
+    });
+
+    const schedule = adapter.buildRepaymentSchedule(
+      requestedAmountNpr,
+      bankRatePct + poliShareRatePct,
+      tenureMonths,
+    );
+    const now = new Date().toISOString();
+    const record = saveSandboxLoan({
+      refCode,
+      adapterId,
+      partnerName: adapter.descriptor.displayName,
+      studioName,
+      applicantName: String(req.body?.applicantName || 'Studio Owner').trim(),
+      contactPhone: String(req.body?.contactPhone || '').trim(),
+      panNumber,
+      requestedAmountNpr: Math.round(requestedAmountNpr),
+      tenureMonths,
+      bankRatePct,
+      poliShareRatePct,
+      monthlyEmiNpr: schedule[0]?.emiNpr ?? 0,
+      status: 'submitted',
+      consentId: consent.id,
+      schedule,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    recordWebhookEvent({
+      domain: 'lending',
+      adapterId,
+      eventType: 'loan.application_received',
+      refCode,
+      signatureValid: true,
+      signatureAlg: 'OAuth2+HMAC-SHA512',
+      httpStatus: 201,
+      summary: `${adapter.descriptor.displayName} received ${refCode} (NPR ${Math.round(requestedAmountNpr).toLocaleString()}, Consent ${consent.id})`,
+      payload: { refCode, consentId: consent.id, requestedAmountNpr: record.requestedAmountNpr, tenureMonths },
+    });
+
+    res.status(201).json({ ok: true, loan: record, consent });
+  });
+
+  app.post('/api/finance/loans/:refCode/webhook-advance', (req: Request, res: Response) => {
+    const refCode = String(req.params['refCode'] || '').trim();
+    const targetStatus = typeof req.body?.status === 'string'
+      ? (req.body.status as SandboxLoanStatus)
+      : undefined;
+    const updated = advanceSandboxLoanStatus(refCode, targetStatus);
+    if (!updated) {
+      res.status(404).json({ error: 'Sandbox loan record not found.' });
+      return;
+    }
+    const event = recordWebhookEvent({
+      domain: 'lending',
+      adapterId: updated.adapterId,
+      eventType: `loan.${updated.status}`,
+      refCode: updated.refCode,
+      signatureValid: true,
+      signatureAlg: 'HMAC-SHA512',
+      httpStatus: 200,
+      summary: `Bank webhook transitioned ${updated.refCode} → ${updated.status.replace('_', ' ')}`,
+      payload: {
+        refCode: updated.refCode,
+        status: updated.status,
+        monthlyEmiNpr: updated.monthlyEmiNpr,
+        updatedAt: updated.updatedAt,
+      },
+    });
+    res.json({ ok: true, loan: updated, event });
+  });
+
+  app.post('/api/finance/bnpl/quote', (req: Request, res: Response) => {
+    const adapter = getLendingAdapter(String(req.body?.adapterId || 'global_ime_sandbox'));
+    if (!adapter) {
+      res.status(404).json({ error: 'Lending adapter not found.' });
+      return;
+    }
+    const invoiceAmountNpr = Number(req.body?.invoiceAmountNpr);
+    if (!Number.isFinite(invoiceAmountNpr) || invoiceAmountNpr < 1000) {
+      res.status(400).json({ error: 'Minimum invoice amount for EMI/BNPL quote is NPR 1,000.' });
+      return;
+    }
+    res.json({
+      ok: true,
+      invoiceAmountNpr: Math.round(invoiceAmountNpr),
+      options: adapter.quoteClientBnpl(invoiceAmountNpr),
+    });
+  });
+
+  app.post('/api/finance/insurance/quote', (req: Request, res: Response) => {
+    const adapterId = String(req.body?.adapterId || 'nepal_insurer_sandbox') as InsuranceAdapterId;
+    const adapter = getInsuranceAdapter(adapterId);
+    if (!adapter) {
+      res.status(404).json({ error: `Insurance adapter '${adapterId}' is not active.` });
+      return;
+    }
+    const quote = adapter.createQuote({
+      adapterId,
+      studioName: String(req.body?.studioName || 'POLI Studio').trim(),
+      panNumber: String(req.body?.panNumber || '').trim(),
+      inventoryValueNpr: Math.max(0, Number(req.body?.inventoryValueNpr) || 0),
+      signedConsentsCount: Math.max(0, Number(req.body?.signedConsentsCount) || 0),
+      loanAmountNpr: Math.max(0, Number(req.body?.loanAmountNpr) || 0),
+      headcount: Math.max(1, Number(req.body?.headcount) || 4),
+    });
+    recordWebhookEvent({
+      domain: 'insurance',
+      adapterId,
+      eventType: 'insurance.quote_issued',
+      refCode: quote.quoteRef,
+      signatureValid: true,
+      signatureAlg: 'mTLS+APIKey',
+      httpStatus: 200,
+      summary: `Issued embedded quote ${quote.quoteRef} · Annual premium NPR ${quote.totalAnnualPremiumNpr.toLocaleString()}`,
+      payload: quote as unknown as Record<string, unknown>,
+    });
+    res.json({ ok: true, quote });
+  });
+
+  app.post('/api/finance/consents/:id/revoke', (req: Request, res: Response) => {
+    const consentId = String(req.params['id'] || '').trim();
+    const updated = revokeConsentGrant(consentId);
+    if (!updated) {
+      res.status(404).json({ error: 'Consent grant not found.' });
+      return;
+    }
+    recordWebhookEvent({
+      domain: 'lending',
+      adapterId: updated.adapterId,
+      eventType: 'consent.revoked',
+      refCode: updated.id,
+      signatureValid: true,
+      signatureAlg: 'OAuth2-Revoke',
+      httpStatus: 200,
+      summary: `Owner revoked data-sharing consent ${updated.id} with ${updated.partnerName}`,
+      payload: { consentId: updated.id, partnerName: updated.partnerName, revokedAt: updated.revokedAt },
+    });
+    res.json({ ok: true, consent: updated });
   });
 
   app.use('/api', (_req: Request, res: Response) => {
